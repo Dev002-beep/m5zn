@@ -1310,15 +1310,20 @@
                     <div class="form-row">
                         <div class="input-group"><label>الباركود</label><input type="text" id="gr-barcode"
                                 placeholder="امسح أو أدخل الباركود..."
-                                onkeypress="if(event.key==='Enter')document.getElementById('gr-name').focus()"></div>
+                                onchange="checkBarcodeExistence(this.value)"
+                                onkeypress="if(event.key==='Enter'){checkBarcodeExistence(this.value); document.getElementById('gr-name').focus();}"></div>
                         <div class="input-group"><label>اسم الصنف</label><input type="text" id="gr-name"
                                 placeholder="اسم المنتج..."></div>
                         <div class="input-group"><label>الكمية</label><input type="number" id="gr-qty" placeholder="0"
                                 min="1"></div>
                     </div>
                     <div class="form-row">
+                        <div class="input-group"><label>سعر الشراء (التكلفة)</label><input type="number" step="0.01" id="gr-cost" placeholder="0.00"></div>
+                        <div class="input-group"><label>سعر البيع</label><input type="number" step="0.01" id="gr-price" placeholder="0.00"></div>
                         <div class="input-group"><label>تاريخ الانتهاء <span
                                     class="optional-tag">اختياري</span></label><input type="date" id="gr-expiry"></div>
+                    </div>
+                    <div class="form-row">
                         <div class="input-group"><label>تاريخ الاستلام</label><input type="date" id="gr-receipt-date"
                                 readonly></div>
                         <div class="input-group" style="justify-content:flex-end;"><button class="btn-primary"
@@ -1366,11 +1371,14 @@
                                 <tr>
                                     <th>الصنف</th>
                                     <th>الباركود</th>
+                                    <th>سعر الشراء</th>
+                                    <th>سعر البيع</th>
                                     <th>رقم الدفعة</th>
                                     <th>الكمية</th>
                                     <th>تاريخ الاستلام</th>
                                     <th>تاريخ الانتهاء</th>
                                     <th>الحالة</th>
+                                    <th>إجراءات</th>
                                 </tr>
                             </thead>
                             <tbody id="wh-stock-tbody"></tbody>
@@ -1449,8 +1457,11 @@
                                 <tr>
                                     <th>الصنف</th>
                                     <th>الباركود</th>
+                                    <th>سعر الشراء</th>
+                                    <th>سعر البيع</th>
                                     <th>الكمية المتاحة</th>
                                     <th>تاريخ الانتهاء</th>
+                                    <th>إجراءات</th>
                                 </tr>
                             </thead>
                             <tbody id="shop-stock-tbody"></tbody>
@@ -1533,6 +1544,118 @@
                         style="flex:1;font-size:1.2rem;padding:16px;"><i class="fas fa-print"></i> نعم، اطبع</button>
                     <button class="btn-danger" onclick="closeModal('print-modal')"
                         style="flex:1;font-size:1.2rem;padding:16px;"><i class="fas fa-xmark"></i> لا، شكراً</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL للتعديل على الدفعة في المخزن -->
+    <div class="modal-overlay" id="edit-batch-modal">
+        <div class="checkout-modal">
+            <div class="chk-header" style="background:linear-gradient(135deg,#4f46e5,#4338ca);">
+                <button class="close-modal" style="color:white;top:15px;" onclick="closeModal('edit-batch-modal')"><i
+                        class="fas fa-times"></i></button>
+                <i class="fas fa-edit" style="font-size:3rem;margin-bottom:10px;"></i>
+                <h2>تعديل صنف في المخزن</h2>
+            </div>
+            <div class="chk-body">
+                <input type="hidden" id="edit-batch-key">
+                <div style="display:flex; flex-direction:column; gap:12px; text-align:right;">
+                    <div class="input-group">
+                        <label>الباركود</label>
+                        <input type="text" id="edit-batch-barcode">
+                    </div>
+                    <div class="input-group">
+                        <label>اسم الصنف</label>
+                        <input type="text" id="edit-batch-name">
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>الكمية المتاحة</label>
+                            <input type="number" id="edit-batch-qty" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>الكمية الأصلية</label>
+                            <input type="number" id="edit-batch-original-qty" min="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>سعر الشراء</label>
+                            <input type="number" step="0.01" id="edit-batch-cost">
+                        </div>
+                        <div class="input-group">
+                            <label>سعر البيع</label>
+                            <input type="number" step="0.01" id="edit-batch-price">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>تاريخ الانتهاء</label>
+                            <input type="date" id="edit-batch-expiry">
+                        </div>
+                        <div class="input-group">
+                            <label>تاريخ الاستلام</label>
+                            <input type="date" id="edit-batch-receipt-date">
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:15px;margin-top:20px;">
+                    <button class="btn-primary" onclick="saveBatchEdit()"
+                        style="flex:1;font-size:1.1rem;padding:12px;"><i class="fas fa-save"></i> حفظ التعديلات</button>
+                    <button class="btn-danger" onclick="closeModal('edit-batch-modal')"
+                        style="flex:1;font-size:1.1rem;padding:12px;"><i class="fas fa-xmark"></i> إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL للتعديل على منتج في المحل -->
+    <div class="modal-overlay" id="edit-shop-modal">
+        <div class="checkout-modal">
+            <div class="chk-header" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">
+                <button class="close-modal" style="color:white;top:15px;" onclick="closeModal('edit-shop-modal')"><i
+                        class="fas fa-times"></i></button>
+                <i class="fas fa-edit" style="font-size:3rem;margin-bottom:10px;"></i>
+                <h2>تعديل منتج في المحل</h2>
+            </div>
+            <div class="chk-body">
+                <input type="hidden" id="edit-shop-key">
+                <div style="display:flex; flex-direction:column; gap:12px; text-align:right;">
+                    <div class="input-group">
+                        <label>الباركود</label>
+                        <input type="text" id="edit-shop-barcode">
+                    </div>
+                    <div class="input-group">
+                        <label>اسم المنتج</label>
+                        <input type="text" id="edit-shop-name">
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>الكمية المتاحة</label>
+                            <input type="number" id="edit-shop-qty" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>تاريخ الانتهاء</label>
+                            <input type="date" id="edit-shop-expiry">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>سعر الشراء (التكلفة)</label>
+                            <input type="number" step="0.01" id="edit-shop-cost">
+                        </div>
+                        <div class="input-group">
+                            <label>سعر البيع</label>
+                            <input type="number" step="0.01" id="edit-shop-price">
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:15px;margin-top:20px;">
+                    <button class="btn-primary" onclick="saveShopEdit()"
+                        style="flex:1;font-size:1.1rem;padding:12px;"><i class="fas fa-save"></i> حفظ التعديلات</button>
+                    <button class="btn-danger" onclick="closeModal('edit-shop-modal')"
+                        style="flex:1;font-size:1.1rem;padding:12px;"><i class="fas fa-xmark"></i> إلغاء</button>
                 </div>
             </div>
         </div>
@@ -1753,25 +1876,87 @@
             });
         }
 
+        function checkBarcodeExistence(barcode) {
+            barcode = barcode.trim();
+            if (!barcode) return;
+            let foundProd = db.shopStock.find(s => s.barcode === barcode);
+            if (!foundProd) {
+                foundProd = db.batches.find(b => b.barcode === barcode);
+            }
+            if (foundProd) {
+                document.getElementById('gr-name').value = foundProd.name || '';
+                document.getElementById('gr-cost').value = foundProd.cost || 0;
+                document.getElementById('gr-price').value = foundProd.price || 0;
+                showToast('تم العثور على منتج مسجل مسبقاً وملء بياناته تلقائياً', 'info');
+            }
+        }
+
         function addGoodsReceipt() {
             const barcode = document.getElementById('gr-barcode').value.trim();
             const name = document.getElementById('gr-name').value.trim();
             const qty = parseInt(document.getElementById('gr-qty').value);
+            const cost = parseFloat(document.getElementById('gr-cost').value) || 0;
+            const price = parseFloat(document.getElementById('gr-price').value) || 0;
             const expiry = document.getElementById('gr-expiry').value || null;
             const receiptDate = document.getElementById('gr-receipt-date').value;
 
             if (!barcode || !name || !qty || qty <= 0) { showToast('يرجى ملء الباركود والاسم والكمية!', 'error'); return; }
 
+            const updates = {};
+
             cloudDb.ref('inventory/meta/nextBatchId').transaction(c => (c || 0) + 1).then(result => {
                 const batchId = result.snapshot.val();
-                const batch = { id: batchId, barcode, name, qty, originalQty: qty, expiry: expiry || null, receiptDate, createdAt: new Date().toISOString() };
-                return cloudDb.ref('inventory/batches').push(batch);
+                const newBatchKey = cloudDb.ref('inventory/batches').push().key;
+
+                const batch = {
+                    id: batchId,
+                    barcode,
+                    name,
+                    qty,
+                    originalQty: qty,
+                    expiry: expiry || null,
+                    receiptDate,
+                    cost,
+                    price,
+                    createdAt: new Date().toISOString()
+                };
+
+                updates['inventory/batches/' + newBatchKey] = batch;
+
+                // تحديث كافة الدفعات التي تحمل نفس الباركود لتنسيق الاسم والأسعار
+                db.batches.forEach(b => {
+                    if (b.barcode === barcode) {
+                        updates['inventory/batches/' + b._key + '/name'] = name;
+                        updates['inventory/batches/' + b._key + '/cost'] = cost;
+                        updates['inventory/batches/' + b._key + '/price'] = price;
+                    }
+                });
+
+                // تحديث منتج المحل إن وجد
+                const shopItem = db.shopStock.find(s => s.barcode === barcode);
+                if (shopItem) {
+                    updates['inventory/products/' + shopItem._key + '/name'] = name;
+                    updates['inventory/products/' + shopItem._key + '/cost'] = cost;
+                    updates['inventory/products/' + shopItem._key + '/price'] = price;
+                    if (expiry) {
+                        updates['inventory/products/' + shopItem._key + '/expiry'] = expiry;
+                    }
+                }
+
+                return cloudDb.ref().update(updates);
             }).then(() => {
-                document.getElementById('gr-barcode').value = ''; document.getElementById('gr-name').value = '';
-                document.getElementById('gr-qty').value = ''; document.getElementById('gr-expiry').value = '';
+                document.getElementById('gr-barcode').value = '';
+                document.getElementById('gr-name').value = '';
+                document.getElementById('gr-qty').value = '';
+                document.getElementById('gr-cost').value = '';
+                document.getElementById('gr-price').value = '';
+                document.getElementById('gr-expiry').value = '';
                 document.getElementById('gr-barcode').focus();
-                showToast(`تم إضافة ${qty} وحدة من "${name}" للمخزن`, 'success');
-            }).catch(err => showToast('حدث خطأ أثناء الاتصال بالخادم', 'error'));
+                showToast(`تم إضافة ${qty} وحدة من "${name}" للمخزن وتحديث البيانات`, 'success');
+            }).catch(err => {
+                console.error(err);
+                showToast('حدث خطأ أثناء الاتصال بالخادم', 'error');
+            });
         }
 
         function refreshDashboard() {
@@ -1813,12 +1998,23 @@
             const search = (document.getElementById('wh-search')?.value || '').toLowerCase();
             const active = sortByExpiry(db.batches.filter(b => b.qty > 0 && (b.name.toLowerCase().includes(search) || b.barcode.includes(search))));
             const tbody = document.getElementById('wh-stock-tbody');
-            if (!active.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted);">المخزن فارغ</td></tr>'; return; }
+            if (!active.length) { tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--text-muted);">المخزن فارغ</td></tr>'; return; }
             tbody.innerHTML = active.map(b => `<tr>
-            <td><strong>${b.name}</strong></td><td style="font-family:monospace;">${b.barcode}</td>
+            <td><strong>${b.name}</strong></td>
+            <td style="font-family:monospace;">${b.barcode}</td>
+            <td style="color:var(--text-muted);">${(b.cost || 0).toFixed(2)} ج.م</td>
+            <td style="color:var(--primary); font-weight:bold;">${(b.price || 0).toFixed(2)} ج.م</td>
             <td><span class="badge badge-info">دفعة #${b.id}</span></td>
-            <td>${b.qty}</td><td>${formatDate(b.receiptDate)}</td><td>${b.expiry ? formatDate(b.expiry) : '---'}</td>
-            <td>${expiryBadge(b.expiry)}</td></tr>`).join('');
+            <td>${b.qty}</td>
+            <td>${formatDate(b.receiptDate)}</td>
+            <td>${b.expiry ? formatDate(b.expiry) : '---'}</td>
+            <td>${expiryBadge(b.expiry)}</td>
+            <td>
+                <button class="btn-warning" style="padding:6px 12px; font-size:0.85rem;" onclick="openEditBatchModal('${b._key}')">
+                    <i class="fas fa-edit"></i> تعديل
+                </button>
+            </td>
+            </tr>`).join('');
         }
 
         function populateDispatchSelect() {
@@ -1871,7 +2067,7 @@
                 const availInBatch = batch.qty - alreadyAlloc;
                 if (availInBatch <= 0) continue;
                 const take = Math.min(remaining, availInBatch);
-                dispatchList.push({ _key: batch._key, batchId: batch.id, barcode: batch.barcode, name: batch.name, qty: take, expiry: batch.expiry });
+                dispatchList.push({ _key: batch._key, batchId: batch.id, barcode: batch.barcode, name: batch.name, qty: take, expiry: batch.expiry, price: batch.price || 0, cost: batch.cost || 0 });
                 remaining -= take;
             }
 
@@ -1911,12 +2107,19 @@
                 const shopItem = db.shopStock.find(s => s.barcode === d.barcode);
                 const shopKey = shopItem ? shopItem._key : null;
                 if (shopKey) {
-                    if (!shopAdds[shopKey]) shopAdds[shopKey] = shopItem.qty || 0;
-                    shopAdds[shopKey] += d.qty;
+                    if (!shopAdds[shopKey]) {
+                        shopAdds[shopKey] = {
+                            qty: shopItem.qty || 0,
+                            name: d.name || shopItem.name,
+                            price: d.price || shopItem.price || 0,
+                            cost: d.cost || shopItem.cost || 0
+                        };
+                    }
+                    shopAdds[shopKey].qty += d.qty;
                 } else {
                     const tempKey = d.barcode;
                     if (!shopAdds['_new_' + tempKey]) {
-                        shopAdds['_new_' + tempKey] = { barcode: d.barcode, name: d.name, qty: 0, price: 0, cost: 0, category: 'عام', expiry: d.expiry || null };
+                        shopAdds['_new_' + tempKey] = { barcode: d.barcode, name: d.name, qty: 0, price: d.price || 0, cost: d.cost || 0, category: 'عام', expiry: d.expiry || null };
                     }
                     shopAdds['_new_' + tempKey].qty += d.qty;
                 }
@@ -1926,7 +2129,12 @@
                 if (key.startsWith('_new_')) {
                     const newId = Date.now().toString() + Math.floor(Math.random() * 1000);
                     val.id = newId; updates['inventory/products/' + newId] = val;
-                } else { updates['inventory/products/' + key + '/qty'] = val; }
+                } else {
+                    updates['inventory/products/' + key + '/qty'] = val.qty;
+                    updates['inventory/products/' + key + '/name'] = val.name;
+                    updates['inventory/products/' + key + '/price'] = val.price;
+                    updates['inventory/products/' + key + '/cost'] = val.cost;
+                }
             }
 
             cloudDb.ref('inventory/meta/nextDispatchId').transaction(c => (c || 0) + 1).then(result => {
@@ -1947,12 +2155,27 @@
 
         function renderShopStock() {
             const search = (document.getElementById('shop-search')?.value || '').toLowerCase();
-            const items = db.shopStock.filter(s => s.qty > 0 && (s.name.toLowerCase().includes(search) || s.barcode.includes(search)));
+            const items = db.shopStock.filter(s => {
+                if ((s.qty || 0) <= 0) return false;
+                const name = (s.name || '').toLowerCase();
+                const barcode = s.barcode || '';
+                return name.includes(search) || barcode.includes(search);
+            });
             const tbody = document.getElementById('shop-stock-tbody');
-            if (!items.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--text-muted);">لا توجد أصناف في المحل</td></tr>'; return; }
+            if (!items.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted);">لا توجد أصناف في المحل</td></tr>'; return; }
             tbody.innerHTML = items.map(s => `<tr>
-            <td><strong>${s.name}</strong></td><td style="font-family:monospace;">${s.barcode}</td>
-            <td>${s.qty}</td><td>${s.expiry ? formatDate(s.expiry) : '---'}</td></tr>`).join('');
+            <td><strong>${s.name || 'صنف بدون اسم'}</strong></td>
+            <td style="font-family:monospace;">${s.barcode || '-'}</td>
+            <td style="color:var(--text-muted);">${(s.cost || 0).toFixed(2)} ج.م</td>
+            <td style="color:var(--primary); font-weight:bold;">${(s.price || 0).toFixed(2)} ج.م</td>
+            <td>${s.qty || 0}</td>
+            <td>${s.expiry ? formatDate(s.expiry) : '---'}</td>
+            <td>
+                <button class="btn-warning" style="padding:6px 12px; font-size:0.85rem;" onclick="openEditShopModal('${s._key}')">
+                    <i class="fas fa-edit"></i> تعديل
+                </button>
+            </td>
+            </tr>`).join('');
         }
 
         function renderDispatchHistory() {
@@ -2040,7 +2263,7 @@
             const bSpace = db.settings.bottomSpace || 15;
             const logoW = db.settings.logoWidth || 50;
             const printerName = db.settings.printerName || '';
-            const storeName = db.settings.welcomeMsg || 'نظام مخازن Pro';
+            const storeName = db.settings.storeName || db.settings.welcomeMsg || 'نظام مخازن Pro';
 
             const logoHtml = db.settings.logo ? `<img src="${db.settings.logo}" style="display:block; margin: 0 auto 10px auto; width: ${logoW}mm;">` : '';
 
@@ -2085,6 +2308,148 @@
                 }
                 window.print();
             }, 1500);
+        }
+
+        function openEditBatchModal(key) {
+            const b = db.batches.find(x => x._key === key);
+            if (!b) return;
+            document.getElementById('edit-batch-key').value = key;
+            document.getElementById('edit-batch-barcode').value = b.barcode || '';
+            document.getElementById('edit-batch-name').value = b.name || '';
+            document.getElementById('edit-batch-qty').value = b.qty || 0;
+            document.getElementById('edit-batch-original-qty').value = b.originalQty || 0;
+            document.getElementById('edit-batch-cost').value = b.cost || 0;
+            document.getElementById('edit-batch-price').value = b.price || 0;
+            document.getElementById('edit-batch-expiry').value = b.expiry || '';
+            document.getElementById('edit-batch-receipt-date').value = b.receiptDate || '';
+            openModal('edit-batch-modal');
+        }
+
+        function saveBatchEdit() {
+            const key = document.getElementById('edit-batch-key').value;
+            const barcode = document.getElementById('edit-batch-barcode').value.trim();
+            const name = document.getElementById('edit-batch-name').value.trim();
+            const qty = parseInt(document.getElementById('edit-batch-qty').value) || 0;
+            const originalQty = parseInt(document.getElementById('edit-batch-original-qty').value) || 0;
+            const cost = parseFloat(document.getElementById('edit-batch-cost').value) || 0;
+            const price = parseFloat(document.getElementById('edit-batch-price').value) || 0;
+            const expiry = document.getElementById('edit-batch-expiry').value || null;
+            const receiptDate = document.getElementById('edit-batch-receipt-date').value;
+
+            if (!barcode || !name) { showToast('يرجى إدخال الباركود واسم الصنف!', 'error'); return; }
+
+            const oldBatch = db.batches.find(x => x._key === key);
+            const oldBarcode = oldBatch ? oldBatch.barcode : barcode;
+
+            const updates = {};
+            updates['inventory/batches/' + key] = {
+                ...oldBatch,
+                barcode,
+                name,
+                qty,
+                originalQty,
+                cost,
+                price,
+                expiry,
+                receiptDate
+            };
+
+            // تحديث كافة الدفعات الأخرى التي تحمل نفس الباركود (القديم أو الجديد) لتنسيق الاسم والأسعار
+            db.batches.forEach(b => {
+                if (b._key !== key && (b.barcode === oldBarcode || b.barcode === barcode)) {
+                    updates['inventory/batches/' + b._key + '/name'] = name;
+                    updates['inventory/batches/' + b._key + '/cost'] = cost;
+                    updates['inventory/batches/' + b._key + '/price'] = price;
+                    updates['inventory/batches/' + b._key + '/barcode'] = barcode;
+                }
+            });
+
+            // تحديث منتج المحل إن وجد
+            const shopItem = db.shopStock.find(s => s.barcode === oldBarcode || s.barcode === barcode);
+            if (shopItem) {
+                updates['inventory/products/' + shopItem._key + '/name'] = name;
+                updates['inventory/products/' + shopItem._key + '/cost'] = cost;
+                updates['inventory/products/' + shopItem._key + '/price'] = price;
+                updates['inventory/products/' + shopItem._key + '/barcode'] = barcode;
+                if (expiry) {
+                    updates['inventory/products/' + shopItem._key + '/expiry'] = expiry;
+                }
+            }
+
+            cloudDb.ref().update(updates).then(() => {
+                closeModal('edit-batch-modal');
+                showToast('تم حفظ تعديلات المخزن وتحديث البيانات بنجاح', 'success');
+            }).catch(err => {
+                console.error(err);
+                showToast('حدث خطأ أثناء حفظ التعديلات', 'error');
+            });
+        }
+
+        function openEditShopModal(key) {
+            const s = db.shopStock.find(x => x._key === key);
+            if (!s) return;
+            document.getElementById('edit-shop-key').value = key;
+            document.getElementById('edit-shop-barcode').value = s.barcode || '';
+            document.getElementById('edit-shop-name').value = s.name || '';
+            document.getElementById('edit-shop-qty').value = s.qty || 0;
+            document.getElementById('edit-shop-cost').value = s.cost || 0;
+            document.getElementById('edit-shop-price').value = s.price || 0;
+            document.getElementById('edit-shop-expiry').value = s.expiry || '';
+            openModal('edit-shop-modal');
+        }
+
+        function saveShopEdit() {
+            const key = document.getElementById('edit-shop-key').value;
+            const barcode = document.getElementById('edit-shop-barcode').value.trim();
+            const name = document.getElementById('edit-shop-name').value.trim();
+            const qty = parseInt(document.getElementById('edit-shop-qty').value) || 0;
+            const cost = parseFloat(document.getElementById('edit-shop-cost').value) || 0;
+            const price = parseFloat(document.getElementById('edit-shop-price').value) || 0;
+            const expiry = document.getElementById('edit-shop-expiry').value || null;
+
+            if (!barcode || !name) { showToast('يرجى إدخال الباركود واسم المنتج!', 'error'); return; }
+
+            const oldItem = db.shopStock.find(x => x._key === key);
+            const oldBarcode = oldItem ? oldItem.barcode : barcode;
+
+            const updates = {};
+            updates['inventory/products/' + key] = {
+                ...oldItem,
+                barcode,
+                name,
+                qty,
+                cost,
+                price,
+                expiry
+            };
+
+            // تحديث كافة دفعات المخزن ذات الباركود لتنسيق الاسم والأسعار
+            db.batches.forEach(b => {
+                if (b.barcode === oldBarcode || b.barcode === barcode) {
+                    updates['inventory/batches/' + b._key + '/name'] = name;
+                    updates['inventory/batches/' + b._key + '/cost'] = cost;
+                    updates['inventory/batches/' + b._key + '/price'] = price;
+                    updates['inventory/batches/' + b._key + '/barcode'] = barcode;
+                }
+            });
+
+            // تحديث منتجات المحل الأخرى بنفس الباركود إن وجدت
+            db.shopStock.forEach(s => {
+                if (s._key !== key && (s.barcode === oldBarcode || s.barcode === barcode)) {
+                    updates['inventory/products/' + s._key + '/name'] = name;
+                    updates['inventory/products/' + s._key + '/cost'] = cost;
+                    updates['inventory/products/' + s._key + '/price'] = price;
+                    updates['inventory/products/' + s._key + '/barcode'] = barcode;
+                }
+            });
+
+            cloudDb.ref().update(updates).then(() => {
+                closeModal('edit-shop-modal');
+                showToast('تم حفظ تعديلات المحل وتحديث البيانات بنجاح', 'success');
+            }).catch(err => {
+                console.error(err);
+                showToast('حدث خطأ أثناء حفظ التعديلات', 'error');
+            });
         }
 
         function refreshUI() {
