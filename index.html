@@ -2471,7 +2471,7 @@
         }, true);
     </script>
     <script>
-        // السكانر في إذن الصرف: الصنف اللي اتعمله سكان بينزل في القائمة على طول
+        // السكانر في إذن الصرف: هات الصنف اللي اتعمله سكان واستنى العدد
         (() => {
             const field = document.getElementById('dp-item-search');
             const qtyField = document.getElementById('dp-qty');
@@ -2507,16 +2507,21 @@
                 renderDispatchList();
             };
 
-            const add = item => {
+            const showName = item => {
+                const tag = document.createElement('strong');
+                tag.textContent = ' | الصنف: ' + item.name;
+                document.getElementById('fefo-suggestion').appendChild(tag);
+            };
+
+            // الصنف بيتحدد والمؤشر يروح للكمية، وإنت تكتب العدد وتضغط Enter
+            const select = item => {
                 clearTimeout(timer);
                 field.value = item.barcode;
-                // الكمية 1، إلا لو كتبت كمية قبل السكان
-                if (!(parseInt(qtyField.value) > 0)) qtyField.value = 1;
-                window.addToDispatchList();
-                field.value = '';
-                qtyField.value = '';
                 field.removeAttribute('list');
-                field.focus();
+                onDispatchItemChange();
+                showName(item);
+                qtyField.value = '';
+                qtyField.focus();
             };
 
             field.addEventListener('keydown', e => {
@@ -2530,11 +2535,12 @@
                 const picked = field.hasAttribute('list') && (!e.inputType || e.inputType === 'insertReplacementText');
                 if (picked && item) {
                     field.removeAttribute('list');
+                    showName(item);
                     qtyField.focus();
                     return;
                 }
                 if (!picked) toggleList(field.value);
-                if (item) timer = setTimeout(() => add(item), 300);
+                if (item) timer = setTimeout(() => select(item), 300);
             });
             field.addEventListener('keydown', e => {
                 if (e.key !== 'Enter' && e.key !== 'Tab') return;
@@ -2544,17 +2550,15 @@
                 clearTimeout(timer);
                 if (!text) return;
                 const item = byBarcode(text) || (/^[0-9]+$/.test(text) ? null : byName(text));
-                if (item) return add(item);
+                if (item) return select(item);
                 showToast('الصنف ' + text + ' غير موجود بالمخزن أو رصيده صفر', 'error');
                 field.select();
             });
             qtyField.addEventListener('keydown', e => {
-                if (e.key !== 'Enter' || field.value) return;
-                e.preventDefault();
+                if (e.key !== 'Enter') return;
                 // سكان والمؤشر واقف في خانة الكمية
                 const item = byBarcode(qtyField.value.trim());
-                if (item) { qtyField.value = ''; add(item); }
-                else field.focus();
+                if (item) { e.preventDefault(); select(item); }
             });
         })();
     </script>
