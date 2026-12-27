@@ -2470,6 +2470,45 @@
             field.select();
         }, true);
     </script>
+    <script>
+        // السكانر في إذن الصرف: هات الصنف اللي اتعمله سكان وانقل المؤشر للكمية
+        (() => {
+            const field = document.getElementById('dp-item-search');
+            const clean = v => v.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+            const findItem = code => db.batches.find(b => String(b.barcode).trim() === code && b.qty > 0);
+            const showName = item => {
+                const tag = document.createElement('strong');
+                tag.textContent = ' | الصنف: ' + item.name;
+                document.getElementById('fefo-suggestion').appendChild(tag);
+            };
+
+            field.addEventListener('focus', () => field.select());
+            field.addEventListener('input', () => {
+                // مع الأرقام (الباركود) القايمة المنسدلة بتتقفل، ومع كتابة الاسم بتظهر عادي
+                if (/^[0-9٠-٩]+$/.test(field.value.trim())) field.removeAttribute('list');
+                else field.setAttribute('list', 'dp-item-datalist');
+                const item = findItem(clean(field.value));
+                if (item) showName(item);
+            });
+            field.addEventListener('keydown', e => {
+                if (e.key !== 'Enter' && e.key !== 'Tab') return;
+                const code = clean(field.value);
+                if (!code) return;
+                const item = findItem(code);
+                if (item) {
+                    e.preventDefault();
+                    field.value = item.barcode;
+                    onDispatchItemChange();
+                    showName(item);
+                    document.getElementById('dp-qty').focus();
+                } else if (/^[0-9]+$/.test(code)) {
+                    e.preventDefault();
+                    showToast('الباركود ' + code + ' غير موجود بالمخزن أو رصيده صفر', 'error');
+                    field.select();
+                }
+            });
+        })();
+    </script>
 </body>
 
 </html>
