@@ -2475,8 +2475,13 @@
         (() => {
             const field = document.getElementById('dp-item-search');
             const qtyField = document.getElementById('dp-qty');
+            // البحث بالاسم بيطلع القايمة زي الأول، ومع السكان (أرقام) مفيش قايمة
             field.removeAttribute('list');
             field.setAttribute('autocomplete', 'off');
+            const toggleList = text => {
+                if (/[^0-9٠-٩\s]/.test(text)) field.setAttribute('list', 'dp-item-datalist');
+                else field.removeAttribute('list');
+            };
             let timer = null;
 
             const clean = v => v.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -2510,13 +2515,25 @@
                 window.addToDispatchList();
                 field.value = '';
                 qtyField.value = '';
+                field.removeAttribute('list');
                 field.focus();
             };
 
-            field.addEventListener('input', () => {
+            field.addEventListener('keydown', e => {
+                if (e.key.length === 1 && /[^0-9٠-٩\s]/.test(e.key)) toggleList(e.key);
+            });
+            field.addEventListener('input', e => {
                 // لو السكانر مش بيبعت Enter، الصنف بينزل بعد لحظة من انتهاء القراءة
                 clearTimeout(timer);
                 const item = byBarcode(clean(field.value));
+                // اختيار صنف من قايمة البحث: يروح للكمية زي الأول
+                const picked = field.hasAttribute('list') && (!e.inputType || e.inputType === 'insertReplacementText');
+                if (picked && item) {
+                    field.removeAttribute('list');
+                    qtyField.focus();
+                    return;
+                }
+                if (!picked) toggleList(field.value);
                 if (item) timer = setTimeout(() => add(item), 300);
             });
             field.addEventListener('keydown', e => {
