@@ -2457,6 +2457,19 @@
             document.getElementById('gr-receipt-date').value = todayStr();
         }
     </script>
+    <script>
+        // السكانر: لو مفيش خانة كتابة محددة، وجّه القراءة لخانة الباركود في الشاشة المفتوحة
+        document.addEventListener('keydown', e => {
+            if (e.key.length !== 1 || e.ctrlKey || e.altKey || e.metaKey || e.key === ' ') return;
+            const el = document.activeElement;
+            if (el && el.matches('input:not([type=checkbox]):not([type=radio]), textarea, select')) return;
+            if (document.querySelector('.modal-overlay.active')) return;
+            const field = document.querySelector('.section.active :is(#gr-barcode, #dp-item-search, #wh-search, #shop-search)');
+            if (!field || !field.offsetParent) return;
+            field.focus();
+            field.select();
+        }, true);
+    </script>
 </body>
 
 </html>
