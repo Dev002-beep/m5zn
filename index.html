@@ -2509,7 +2509,10 @@
 
             const showName = item => {
                 const tag = document.createElement('strong');
-                tag.textContent = ' | الصنف: ' + item.name;
+                // المتاح = رصيد كل الدفعات ناقص اللي اتضاف للقائمة
+                const same = list => list.filter(d => d.barcode === item.barcode).reduce((sum, d) => sum + d.qty, 0);
+                const available = same(db.batches.filter(b => b.qty > 0)) - same(dispatchList);
+                tag.textContent = ' | الصنف: ' + item.name + ' | إجمالي المتاح: ' + available;
                 document.getElementById('fefo-suggestion').appendChild(tag);
             };
 
